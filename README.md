@@ -264,6 +264,192 @@ DROP TABLE CHILD;
     
     
    
+    -- Inner Join
+    USE ORG;
+    SHOW TABLES;
+    DESC Worker;
+    
+    -- retrive all rows matching the foreign key values
+    SELECT w.*,b.* FROM Worker AS w INNER JOIN Bonus AS b ON w.WORKER_ID=b.WORKER_REF_ID;
+    
+    -- Outer Join
+    -- 1. Left join
+    SELECT * FROM Worker AS w LEFT JOIN Bonus AS b ON w.WORKER_ID=b.WORKER_REF_ID;
+    
+    -- 2. Right join
+    SELECT * FROM Worker AS w RIGHT JOIN Bonus AS b ON w.WORKER_ID=b.WORKER_REF_ID;
+    
+    -- 3. Full Join
+    SELECT * FROM Worker AS w LEFT JOIN Bonus AS b ON w.WORKER_ID=b.WORKER_REF_ID
+    UNION
+    SELECT * FROM Worker AS w RIGHT JOIN Bonus AS b ON w.WORKER_ID=b.WORKER_REF_ID;
+    
+    -- Cross Join
+    SELECT * FROM Worker CROSS JOIN Bonus;
+    
+    -- Self Join
+    SELECT * FROM Worker AS w1 INNER JOIN Worker AS w2 ON w1.WORKER_ID=w2.WORKER_ID;
     
     
+    -- QUESTIONS
+    CREATE TABLE employee (
+    id INT PRIMARY KEY,
+    fname VARCHAR(50),
+    lname VARCHAR(50),
+    age INT,
+    emailID VARCHAR(100),
+    PhoneNo VARCHAR(20),
+    City VARCHAR(50)
+);
+
+CREATE TABLE client (
+    id INT PRIMARY KEY,
+    first_name VARCHAR(50),
+    last_name VARCHAR(50),
+    age INT,
+    emailID VARCHAR(100),
+    PhoneNo VARCHAR(20),
+    City VARCHAR(50),
+    empID INT,
+    FOREIGN KEY (empID) REFERENCES employee(id)
+);
+
+CREATE TABLE project (
+    id INT PRIMARY KEY,
+    empID INT,
+    name VARCHAR(50),
+    startdate DATE,
+    clientID INT,
+    FOREIGN KEY (empID) REFERENCES employee(id),
+    FOREIGN KEY (clientID) REFERENCES client(id)
+);
+
+INSERT INTO employee (id, fname, lname, age, emailID, PhoneNo, City) VALUES
+(1, 'Aman', 'Proto', 32, 'aman@gmail.com', '898', 'Delhi'),
+(2, 'Yagya', 'Narayan', 44, 'yagya@gmail.com', '222', 'Palam'),
+(3, 'Rahul', 'BD', 22, 'rahul@gmail.com', '444', 'Kolkata'),
+(4, 'Jatin', 'Hermit', 31, 'jatin@gmail.com', '666', 'Raipur'),
+(5, 'PK', 'Pandey', 21, 'pk@gmail.com', '555', 'Jaipur');
+
+INSERT INTO client (id, first_name, last_name, age, emailID, PhoneNo, City, empID) VALUES
+(1, 'Mac', 'Rogers', 47, 'mac@hotmail.com', '333', 'Kolkata', 3),
+(2, 'Max', 'Poirier', 27, 'max@gmail.com', '222', 'Kolkata', 3),
+(3, 'Peter', 'Jain', 24, 'peter@abc.com', '111', 'Delhi', 1),
+(4, 'Sushant', 'Aggarwal', 23, 'sushant@yahoo.com', '45454', 'Hyderabad', 5),
+(5, 'Pratap', 'Singh', 36, 'p@xyz.com', '77767', 'Mumbai', 2);
+
+INSERT INTO project (id, empID, name, startdate, clientID) VALUES
+(1, 1, 'A', '2021-04-21', 3),
+(2, 2, 'B', '2021-03-12', 1),
+(3, 3, 'C', '2021-01-16', 5),
+(4, 3, 'D', '2021-04-27', 2),
+(5, 5, 'E', '2021-05-01', 4);
+
+
+-- Q1 LIST ALL EMPLOYE ID'S, NAMES ALONG WITH PROJECT ALLOCATED TO THEM 
+
+SELECT e.id,e.fname,e.lname,p.* FROM employee AS e INNER JOIN project AS p ON e.id=p.empId; 
+
+-- Q2 Find all the employee id and their contact details who have been working from jaipur with the clients name working in hyderabad
+    
+    select e.*,c.first_name,c.last_name from employee as e INNER JOIN client as c ON e.id=c.empId where e.city='Jaipur' AND c.city='Hyderabad';
+    
+-- Q3 Find out each project allocated to each employee
+SELECT e.*,p.* FROM  employee AS e LEFT JOIN project AS p ON p.empId=e.id;
+
+-- Q4 List all the project along with employee's name and their respective allocated email id
+SELECT p.*,e.* FROM project AS p LEFT JOIN employee AS e ON p.empId=e.id;
+
+
+-- Join without Join keyword
+SELECT * FROM project,client WHERE project.clientId=client.id;
+
+-- Set operations
+
+CREATE TABLE Dept1 (
+    empid INT,
+    name VARCHAR(50),
+    role VARCHAR(50)
+);
+DROP TABLE Dept1;
+INSERT INTO Dept1 (empid, name, role) VALUES
+(1, 'A', 'engineer'),
+(2, 'B', 'salesman'),
+(3, 'C', 'manager'),
+(4, 'D', 'salesman'),
+(5, 'E', 'engineer');
+
+
+CREATE TABLE Dept2 (
+    empid INT,
+    name VARCHAR(50),
+    role VARCHAR(50)
+);
+
+INSERT INTO Dept2 (empid, name, role) VALUES
+(3, 'C', 'manager'),
+(6, 'F', 'marketing'),
+(7, 'G', 'salesman');
+
+-- Union 
+SELECT * FROM Dept1;
+SET SQL_SAFE_UPDATES = 1;
+UPDATE Dept1 SET role = "manage" WHERE empid='3';
+SELECT * FROM Dept1
+UNION
+SELECT * FROM Dept2; 
+
+-- Interection
+
+SELECT DISTINCT d.empid,d.name,d.role FROM Dept1 AS d INNER JOIN Dept2 USING(empid);
+INSERT INTO Dept1 (empid, name, role) VALUES (3, 'D', 'managerrr');
+DELETE FROM Dept1 WHERE role='managerrr';
+
+-- MINUS
+
+SELECT * FROM Dept1 AS d1 LEFT JOIN Dept2 AS d2 USING(d1.empid) WHERE d2.empid IS NULL;
+-- Or
+SELECT * FROM Dept1 AS d1 LEFT JOIN Dept2 AS d2 ON d1.empid=d2.empid WHERE d2.empid IS NULL;
+
+-- Q1 list all the employees who work in company
+SELECT * FROM Dept1
+UNION
+SELECT * FROM Dept2; 
+
+-- Q2 show all the employees who work as salesman
+SELECT * FROM Dept1 WHERE role='salesman'
+UNION
+SELECT * FROM Dept2 WHERE role='salesman';
+-- OR
+SELECT * FROM (SELECT * FROM Dept1
+UNION
+SELECT * FROM Dept2) AS T WHERE T.role='salesman';
+
+-- Q3 List all employees who work for both the departments
+-- intersection
+select d1.* from Dept1 as d1 inner join Dept2 as d2 on d1.empid=d2.empid; 
+
+-- list all the employees working in dept1 but not in dept 2
+SELECT D1.* FROM Dept1 AS D1 LEFT JOIN Dept2 AS D2 ON D1.empid=D2.empid WHERE D2.empid IS NULL; -- DONOT WRITE = NULL
+
+-- SUBQUERIES
+
+-- WHERE CLAUSE IN SAME TABLE
+-- EMPPLOYEES WITH AGE>18
+SELECT * FROM employee WHERE age IN (SELECT age FROM employee WHERE age>18);
+
+-- WHERE  CLAUSE IN DIFFERENT TABLES
+-- EMPLOYEES WHO WORK ON MORE THAN ONE PROJECT 
+SELECT * FROM employee WHERE id IN (SELECT empId FROM project GROUP BY empId HAVING COUNT(empId)>1);
+
+-- SINGLE VALUED SUB QUERY
+-- EMP DETAILS HAVING AGE GREATER THAN AVERAGE AGE
+SELECT * FROM employee WHERE age >  (SELECT AVG(age) FROM employee);
+
+-- FROM CLAUSE
+-- SELECT MAX AGE OF PERSON WHOSE FIRST NAME HAS 'a'
+
+	SELECT * FROM (SELECT * FROM employee WHERE fname LIKE '%a%' ) AS T ORDER BY AGE DESC LIMIT 1;
+    SELECT MAX(AGE) FROM ( SELECT * FROM employee WHERE fname LIKE '%a%') AS T;
+
     
